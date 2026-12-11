@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Maffin Clicker — Арена и Музыка Грига</title>
+<style>
+  :root {
+    --bg-main: #FFF5E6;
+    --bg-card: #FFFFFF;
+    --primary: #FF6B4A;
+    --primary-dark: #E04F30;
+    --secondary: #4A90E2;
+    --accent: #FFB800;
+    --text-dark: #3B2820;
+    --text-muted: #8C7365;
+    --border: #F0DFC8;
+    --success: #2ECC71;
+    --danger: #E74C3C;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #FFF5E6 0%, #FFE8CC 100%);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg-card);
+    border-radius: 28px;
+    box-shadow: 0 16px 40px rgba(59, 40, 32, 0.12);
+    border: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    padding: 16px 20px 12px;
+    background: #FFF9F2;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .title-block h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: -0.3px;
+  }
+
+  .stage-badge {
+    display: inline-block;
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #FFE5D9;
+    color: var(--primary-dark);
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+
+  .audio-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-music {
+    background: #FFF0E0;
+    border: 2px solid var(--border);
+    color: var(--text-dark);
+    padding: 7px 11px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+
+  .btn-music.active {
+    background: #E8F8F0;
+    border-color: var(--success);
+    color: #1E8449;
+  }
+
+  .btn-music:active {
+    transform: scale(0.95);
+  }
+
+  /* Now Playing Bar */
+  .now-playing {
+    background: #3B2820;
+    color: #FFF5E6;
+    font-size: 11px;
+    padding: 6px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .now-playing span.track-name {
+    font-weight: 600;
+    color: #FFD166;
+  }
+
+  /* Stats Bar */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 12px 16px;
+    background: #FFFFFF;
+  }
+
+  .stat-box {
+    background: #FFF9F2;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .stat-value {
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 2px;
+    color: var(--text-dark);
+  }
+
+  /* Navigation Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 0 16px 12px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .tab-btn {
+    padding: 10px 6px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: #FFF9F2;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+
+  .tab-btn.locked {
+    opacity: 0.65;
+  }
+
+  /* Tab Content */
+  .tab-content {
+    display: none;
+    padding: 16px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  /* Muffin Clicker Area */
+  .clicker-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0 16px;
+  }
+
+  .muffin-btn {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #FFF3E0 0%, #FFE0B2 100%);
+    border: 4px solid #FFD180;
+    box-shadow: 0 12px 28px rgba(255, 107, 74, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  .muffin-btn:active {
+    transform: scale(0.92);
+  }
+
+  .energy-bar-wrap {
+    width: 100%;
+    margin-top: 18px;
+    background: #FFF9F2;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+  }
+
+  .energy-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 12px;
+    background: #EFE2D3;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FFB800, #FF6B4A);
+    border-radius: 99px;
+    transition: width 0.2s ease;
+  }
+
+  /* Rebirth Card */
+  .rebirth-card {
+    margin-top: 14px;
+    background: linear-gradient(135deg, #FFF4E5 0%, #FFE8D6 100%);
+    border: 2px solid #FFCCA8;
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .rebirth-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .rebirth-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 4px 0 10px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    border: none;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(255, 107, 74, 0.3);
+    transition: all 0.15s;
+  }
+
+  .btn-primary:disabled {
+    background: #D5C5B8;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* Shop List */
+  .shop-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FFF9F2;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .shop-info h4 {
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .shop-info p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .btn-buy {
+    background: var(--secondary);
+    color: #FFFFFF;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    min-width: 90px;
+  }
+
+  .btn-buy:disabled {
+    background: #CBD5E1;
+    cursor: not-allowed;
+  }
+
+  /* Duels Area */
+  .duel-stage-selector {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stage-pill {
+    padding: 7px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #FFF9F2;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .stage-pill.active {
+    background: var(--text-dark);
+    color: #FFFFFF;
+    border-color: var(--text-dark);
+  }
+
+  .boss-card {
+    background: #FFF9F2;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .boss-card.defeated {
+    background: #E8F8F0;
+    border-color: #A3E4D7;
+  }
+
+  .boss-card.is-boss {
+    border-color: #FFB800;
+    background: #FFFBEB;
+  }
+
+  .boss-meta h4 {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .boss-meta p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .btn-fight {
+    background: var(--danger);
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-fight.done {
+    background: var(--success);
+  }
+
+  /* Active Battle Arena */
+  .battle-arena {
+    background: #2C1E18;
+    color: #FFF5E6;
+    border-radius: 22px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .battle-timer {
+    font-size: 22px;
+    font-weight: 900;
+    color: #FFD166;
+    margin-bottom: 8px;
+  }
+
+  .enemy-avatar {
+    font-size: 58px;
+    margin: 10px 0;
+    display: inline-block;
+    transition: transform 0.06s;
+  }
+
+  .enemy-avatar.hit {
+    transform: scale(0.85) rotate(-6deg);
+  }
+
+  .hp-bar {
+    width: 100%;
+    height: 16px;
+    background: #4A352B;
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 10px 0 6px;
+  }
+
+  .hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF4D4D, #FF9F1C);
+    transition: width 0.1s linear;
+  }
+
+  .btn-attack {
+    width: 100%;
+    margin-top: 14px;
+    padding: 18px;
+    border-radius: 18px;
+    border: none;
+    background: linear-gradient(135deg, #FF4D4D 0%, #D90429 100%);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(217, 4, 41, 0.45);
+  }
+
+  .btn-attack:active {
+    transform: scale(0.95);
+  }
+
+  .chest-box {
+    background: linear-gradient(135deg, #FFEAA7 0%, #FDCB6E 100%);
+    border: 2px solid #E17055;
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  /* Floating Text */
+  .float-num {
+    position: fixed;
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--primary);
+    pointer-events: none;
+    animation: floatUp 0.7s ease-out forwards;
+    z-index: 999;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-45px) scale(1.15); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="title-block">
+      <h1>🧁 Maffin Clicker</h1>
+      <span class="stage-badge" id="stageBadge">Стадия 0 • Новичок</span>
+    </div>
+    <div class="audio-controls">
+      <button class="btn-music" id="musicToggleBtn" onclick="toggleMusic()">
+        🔇 Музыка: Выкл
+      </button>
+    </div>
+  </div>
+
+  <!-- Now Playing Ticker -->
+  <div class="now-playing">
+    <span>🎵 Мелодия:</span>
+    <span class="track-name" id="trackLabel">Нажмите «Музыка», чтобы включить Грига</span>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-label">Маффины</div>
+      <div class="stat-value" id="muffinsVal">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Сила удара</div>
+      <div class="stat-value" id="powerVal">1</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Авто / сек</div>
+      <div class="stat-value" id="autoVal">0</div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tabClickerBtn" onclick="switchTab('clicker')">🧁 Маффин</button>
+    <button class="tab-btn" id="tabShopBtn" onclick="switchTab('shop')">🍰 Лакомства</button>
+    <button class="tab-btn locked" id="tabDuelsBtn" onclick="switchTab('duels')">⚔️ Дуэли 🔒</button>
+  </div>
+
+  <!-- TAB 1: CLICKER -->
+  <div class="tab-content active" id="tab-clicker">
+    <div class="clicker-area">
+      <div class="muffin-btn" id="muffinBtn" onclick="tapMuffin(event)">
+        <!-- Custom SVG Muffin (Cupcake with berries, NO cookie) -->
+        <svg id="muffinSvg" width="165" height="165" viewBox="0 0 200 200">
+          <!-- Paper Liner -->
+          <polygon points="45,115 155,115 140,178 60,178" fill="#FF7B54" stroke="#3B2820" stroke-width="5" stroke-linejoin="round"/>
+          <line x1="72" y1="115" x2="78" y2="178" stroke="#E0532C" stroke-width="4"/>
+          <line x1="100" y1="115" x2="100" y2="178" stroke="#E0532C" stroke-width="4"/>
+          <line x1="128" y1="115" x2="122" y2="178" stroke="#E0532C" stroke-width="4"/>
+          <!-- Sponge Cake Top -->
+          <path d="M35,115 C35,75 165,75 165,115 C165,126 35,126 35,115 Z" fill="#F4A261" stroke="#3B2820" stroke-width="5"/>
+          <!-- Cream Frosting -->
+          <path id="frostingPath" d="M48,92 C45,62 85,55 100,42 C115,55 155,62 152,92 C140,102 60,102 48,92 Z" fill="#FFFDF9" stroke="#3B2820" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Berries & Sprinkles -->
+          <circle cx="100" cy="36" r="11" fill="#E63946" stroke="#3B2820" stroke-width="4"/>
+          <path d="M100,25 Q108,16 115,22" fill="none" stroke="#2A9D8F" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="76" cy="76" r="5" fill="#4A90E2"/>
+          <circle cx="124" cy="78" r="5" fill="#FFB800"/>
+          <circle cx="100" cy="82" r="5" fill="#E63946"/>
+        </svg>
+      </div>
+
+      <!-- Energy Bar -->
+      <div class="energy-bar-wrap">
+        <div class="energy-header">
+          <span>⚡ Энергия тапов (+1 каждые 10 сек)</span>
+          <span id="energyText">30 / 30</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="energyFill" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Rebirth Card -->
+      <div class="rebirth-card">
+        <div class="rebirth-title" id="rebirthTitle">Перерождение → Стадия 1</div>
+        <div class="rebirth-desc" id="rebirthDesc">Накопите 300 маффинов, чтобы открыть режим Дуэлей и усилить удары!</div>
+        <button class="btn-primary" id="rebirthBtn" onclick="doRebirth()" disabled>
+          Переродиться (300 🧁)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: SHOP -->
+  <div class="tab-content" id="tab-shop">
+    <div id="shopList"></div>
+  </div>
+
+  <!-- TAB 3: DUELS -->
+  <div class="tab-content" id="tab-duels">
+    <div id="duelLobby">
+      <div class="duel-stage-selector" id="duelStageTabs"></div>
+      <div id="duelBossList"></div>
+      <div id="duelChestArea"></div>
+    </div>
+
+    <div id="duelBattle" style="display: none;">
+      <div class="battle-arena">
+        <div class="battle-timer">⏱️ <span id="battleTimer">15.0</span> сек</div>
+        <div style="font-size: 13px; color: #FFD186;" id="battleStageTag">Стадия 1 • Бой 1/3</div>
+        <div class="enemy-avatar" id="enemyAvatar">🤖</div>
+        <h3 id="enemyName">Крошка-Бот</h3>
+        <div class="hp-bar">
+          <div class="hp-fill" id="enemyHpFill" style="width: 100%;"></div>
+        </div>
+        <div style="font-size: 13px; font-weight: 700;" id="enemyHpText">100 / 100 HP</div>
+        <button class="btn-attack" onclick="attackBoss(event)">⚔️ УДАРИТЬ МАФФИНОМ!</button>
+        <button style="margin-top: 10px; background: transparent; border: none; color: #B8A398; font-size: 12px; cursor: pointer;" onclick="exitBattle()">
+          Сдаться и выйти
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   WEB AUDIO API SYNTHESIZER: EDVARD GRIEG
+   1. Main Theme: Norwegian Dance No. 2 in A major, Op. 35 (Allegretto tranquillo)
+   2. Duel Theme: In the Hall of the Mountain King (Peer Gynt Suite No. 1, Op. 46)
+   ========================================================================== */
+const GriegAudio = (() => {
+  let ctx = null;
+  let isEnabled = false;
+  let currentMode = 'main'; // 'main' or 'duel'
+  let timerId = null;
+  let stepIndex = 0;
+
+  // Note frequency helper
+  const N = {
+    REST: 0,
+    B2: 123.47, C3: 130.81, CS3: 138.59, D3: 146.83, DS3: 155.56, E3: 164.81, F3: 174.61, FS3: 185.00, G3: 196.00, GS3: 207.65, A3: 220.00, AS3: 233.08, B3: 246.94,
+    C4: 261.63, CS4: 277.18, D4: 293.66, DS4: 311.13, E4: 329.63, F4: 349.23, FS4: 369.99, G4: 392.00, GS4: 415.30, A4: 440.00, AS4: 466.16, B4: 493.88,
+    C5: 523.25, CS5: 554.37, D5: 587.33, DS5: 622.25, E5: 659.25, F5: 698.46, FS5: 739.99, G5: 783.99, GS5: 830.61, A5: 880.00
+  };
+
+  // Edvard Grieg - Norwegian Dance No. 2, Op. 35 (A Major, graceful & playful)
+  // [melodyFreq, bassFreq, durationSec]
+  const norwegianDance2 = [
+    [N.E5, N.A3, 0.24], [N.CS5, N.E4, 0.24], [N.A4, N.A3, 0.24], [N.CS5, N.E4, 0.24],
+    [N.E5, N.A3, 0.24], [N.FS5, N.D4, 0.12], [N.E5, N.D4, 0.12], [N.D5, N.E4, 0.24], [N.B4, N.E4, 0.24],
+    [N.D5, N.E3, 0.24], [N.B4, N.E4, 0.24], [N.GS4, N.E3, 0.24], [N.B4, N.E4, 0.24],
+    [N.D5, N.E3, 0.24], [N.E5, N.E4, 0.12], [N.D5, N.E4, 0.12], [N.CS5, N.A3, 0.48],
+
+    [N.E5, N.A3, 0.24], [N.CS5, N.E4, 0.24], [N.A4, N.A3, 0.24], [N.CS5, N.E4, 0.24],
+    [N.FS5, N.D3, 0.24], [N.A5, N.FS4, 0.24], [N.FS5, N.D3, 0.24], [N.D5, N.FS4, 0.24],
+    [N.E5, N.E3, 0.24], [N.CS5, N.A3, 0.24], [N.B4, N.E3, 0.24], [N.GS4, N.E4, 0.24],
+    [N.A4, N.A3, 0.48], [N.REST, N.A3, 0.24], [N.REST, N.E4, 0.24]
+  ];
+
+  // Edvard Grieg - In the Hall of the Mountain King (B minor, building tension)
+  const mountainKing = [
+    [N.B3, N.B2, 0.21], [N.CS4, N.FS3, 0.21], [N.D4, N.B2, 0.21], [N.E4, N.FS3, 0.21],
+    [N.FS4, N.B2, 0.21], [N.D4, N.FS3, 0.21], [N.FS4, N.B2, 0.42],
+    [N.F4, N.AS2 || N.B2, 0.21], [N.CS4, N.F3, 0.21], [N.F4, N.B2, 0.42],
+    [N.E4, N.E3, 0.21], [N.C4, N.G3, 0.21], [N.E4, N.E3, 0.42],
+
+    [N.B3, N.B2, 0.21], [N.CS4, N.FS3, 0.21], [N.D4, N.B2, 0.21], [N.E4, N.FS3, 0.21],
+    [N.FS4, N.B2, 0.21], [N.D4, N.FS3, 0.21], [N.FS4, N.B2, 0.21], [N.B4, N.FS3, 0.21],
+    [N.A4, N.D3, 0.21], [N.FS4, N.A3, 0.21], [N.D4, N.D3, 0.21], [N.FS4, N.A3, 0.21],
+    [N.A4, N.D3, 0.65], [N.REST, N.D3, 0.19]
+  ];
+
+  function ensureContext() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      ctx = new AudioCtx();
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume();
+    }
+  }
+
+  function playNote(freq, duration, type, gainVal) {
+    if (!ctx || freq <= 0) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(gainVal, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration * 0.95);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  function tick() {
+    if (!isEnabled) return;
+    const seq = currentMode === 'duel' ? mountainKing : norwegianDance2;
+    const [mel, bass, dur] = seq[stepIndex % seq.length];
+
+    if (currentMode === 'duel') {
+      // Pizzicato bassoon/strings feel for Mountain King
+      playNote(mel, dur, 'triangle', 0.13);
+      playNote(bass, dur * 0.8, 'sawtooth', 0.05);
+    } else {
+      // Woodwind/flute & light strings for Norwegian Dance No. 2
+      playNote(mel, dur, 'sine', 0.14);
+      playNote(bass, dur * 0.9, 'triangle', 0.07);
+    }
+
+    stepIndex++;
+    // Slight tempo acceleration in duel mode for excitement
+    const speedFactor = currentMode === 'duel' ? Math.max(0.75, 1 - (stepIndex % 28) * 0.007) : 1;
+    timerId = setTimeout(tick, dur * 1000 * speedFactor);
+  }
+
+  function start() {
+    ensureContext();
+    stopLoop();
+    isEnabled = true;
+    stepIndex = 0;
+    tick();
+    updateUI();
+  }
+
+  function stopLoop() {
+    if (timerId) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+  }
+
+  function stop() {
+    isEnabled = false;
+    stopLoop();
+    updateUI();
+  }
+
+  function setMode(mode) {
+    if (currentMode === mode) return;
+    currentMode = mode;
+    stepIndex = 0;
+    if (isEnabled) {
+      stopLoop();
+      tick();
+    }
+    updateUI();
+  }
+
+  function toggle() {
+    if (isEnabled) stop();
+    else start();
+  }
+
+  function autoStartOnFirstTap() {
+    if (!isEnabled && !window._userMutedExplicitly) {
+      start();
+    }
+  }
+
+  function updateUI() {
+    const btn = document.getElementById('musicToggleBtn');
+    const label = document.getElementById('trackLabel');
+    if (isEnabled) {
+      btn.classList.add('active');
+      btn.innerHTML = '🔊 Музыка: Вкл';
+      label.textContent = currentMode === 'duel'
+        ? 'Э. Григ — В пещере горного короля (Дуэль)'
+        : 'Э. Григ — Норвежский танец №2';
+    } else {
+      btn.classList.remove('active');
+      btn.innerHTML = '🔇 Музыка: Выкл';
+      label.textContent = currentMode === 'duel'
+        ? 'Пауза (В пещере горного короля)'
+        : 'Пауза (Норвежский танец №2)';
+    }
+  }
+
+  return { toggle, setMode, autoStartOnFirstTap };
+})();
+
+/* ==========================================================================
+   GAME STATE & LOGIC
+   ========================================================================== */
+const state = {
+  muffins: 0,
+  stage: 0,
+  energy: 30,
+  maxEnergy: 30,
+  bonusPower: 0,
+  selectedDuelStage: 1,
+  defeated: {}, // key: "stage_index"
+  claimedChests: {}, // key: stage
+  upgrades: [
+    { id: 'berry', name: 'Лесная малина', desc: '+1 к силе тапа', baseCost: 15, count: 0, tapBonus: 1, autoBonus: 0 },
+    { id: 'cream', name: 'Взбитый крем', desc: '+2 маффина в сек', baseCost: 40, count: 0, tapBonus: 0, autoBonus: 2 },
+    { id: 'syrup', name: 'Кленовый сироп', desc: '+4 к силе тапа', baseCost: 110, count: 0, tapBonus: 4, autoBonus: 0 },
+    { id: 'oven', name: 'Печь-пекарня', desc: '+10 маффинов в сек', baseCost: 260, count: 0, tapBonus: 0, autoBonus: 10 },
+    { id: 'choco', name: 'Бельгийский шоколад', desc: '+15 к силе тапа', baseCost: 650, count: 0, tapBonus: 15, autoBonus: 0 }
+  ]
+};
+
+const duelStages = [
+  {
+    stage: 1,
+    title: 'Стадия 1',
+    chestReward: 500,
+    chestPower: 5,
+    enemies: [
+      { name: 'Крошка-Бот', avatar: '🤖', hp: 60, time: 15, reward: 120, isBoss: false },
+      { name: 'Сахарный Страж', avatar: '🛡️', hp: 110, time: 15, reward: 220, isBoss: false },
+      { name: 'БОСС: Барон Кекс', avatar: '👑', hp: 190, time: 16, reward: 450, isBoss: true }
+    ]
+  },
+  {
+    stage: 2,
+    title: 'Стадия 2',
+    chestReward: 1800,
+    chestPower: 15,
+    enemies: [
+      { name: 'Тесто-Голем', avatar: '🗿', hp: 380, time: 15, reward: 500, isBoss: false },
+      { name: 'Карамельный Рыцарь', avatar: '⚔️', hp: 620, time: 15, reward: 850, isBoss: false },
+      { name: 'БОСС: Граф Ваниль', avatar: '🧛', hp: 1050, time: 16, reward: 1500, isBoss: true }
+    ]
+  },
+  {
+    stage: 3,
+    title: 'Стадия 3',
+    chestReward: 6000,
+    chestPower: 40,
+    enemies: [
+      { name: 'Огненный Миксер', avatar: '🌪️', hp: 1800, time: 15, reward: 1800, isBoss: false },
+      { name: 'Шоколадный Титан', avatar: '🦍', hp: 2900, time: 15, reward: 2700, isBoss: false },
+      { name: 'БОСС: Горный Король', avatar: '👹', hp: 4600, time: 17, reward: 4500, isBoss: true }
+    ]
+  }
+];
+
+let activeBattle = null;
+let battleInterval = null;
+
+function getTapPower() {
+  let uTap = state.upgrades.reduce((sum, u) => sum + u.count * u.tapBonus, 0);
+  const stageMult = 1 + state.stage * 0.75;
+  return Math.floor((1 + uTap + state.bonusPower) * stageMult);
+}
+
+function getAutoPerSec() {
+  let uAuto = state.upgrades.reduce((sum, u) => sum + u.count * u.autoBonus, 0);
+  const stageMult = 1 + state.stage * 0.5;
+  return Math.floor(uAuto * stageMult);
+}
+
+function getRebirthCost() {
+  return Math.floor(300 * Math.pow(3.2, state.stage));
+}
+
+function toggleMusic() {
+  window._userMutedExplicitly = true;
+  GriegAudio.toggle();
+}
+
+function spawnFloatingText(x, y, text, color = '#FF6B4A') {
+  const el = document.createElement('div');
+  el.className = 'float-num';
+  el.textContent = text;
+  el.style.left = (x - 15) + 'px';
+  el.style.top = (y - 20) + 'px';
+  el.style.color = color;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 700);
+}
+
+function tapMuffin(e) {
+  GriegAudio.autoStartOnFirstTap();
+  if (state.energy <= 0) {
+    spawnFloatingText(e.clientX, e.clientY, 'Нет энергии!', '#8C7365');
+    return;
+  }
+  state.energy--;
+  const gain = getTapPower();
+  state.muffins += gain;
+  spawnFloatingText(e.clientX, e.clientY, '+' + gain);
+  renderAll();
+}
+
+function buyUpgrade(idx) {
+  GriegAudio.autoStartOnFirstTap();
+  const u = state.upgrades[idx];
+  const cost = Math.floor(u.baseCost * Math.pow(1.45, u.count));
+  if (state.muffins >= cost) {
+    state.muffins -= cost;
+    u.count++;
+    renderAll();
+  }
+}
+
+function doRebirth() {
+  const cost = getRebirthCost();
+  if (state.muffins < cost) return;
+  state.muffins = 0;
+  state.stage++;
+  state.energy = state.maxEnergy;
+  state.upgrades.forEach(u => u.count = 0);
+  state.selectedDuelStage = Math.min(state.stage, duelStages.length);
+  renderAll();
+}
+
+function switchTab(tab) {
+  GriegAudio.autoStartOnFirstTap();
+  if (tab === 'duels' && state.stage < 1) {
+    alert('Режим Дуэлей откроется после 1-го перерождения! Накопите 300 маффинов и перейдите на Стадию 1.');
+    return;
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+  if (tab === 'clicker') {
+    document.getElementById('tabClickerBtn').classList.add('active');
+    document.getElementById('tab-clicker').classList.add('active');
+    if (!activeBattle) GriegAudio.setMode('main');
+  } else if (tab === 'shop') {
+    document.getElementById('tabShopBtn').classList.add('active');
+    document.getElementById('tab-shop').classList.add('active');
+    if (!activeBattle) GriegAudio.setMode('main');
+  } else if (tab === 'duels') {
+    document.getElementById('tabDuelsBtn').classList.add('active');
+    document.getElementById('tab-duels').classList.add('active');
+    GriegAudio.setMode('duel');
+    renderDuels();
+  }
+}
+
+/* ==========================================================================
+   DUEL SYSTEM
+   ========================================================================== */
+function selectDuelStage(st) {
+  state.selectedDuelStage = st;
+  renderDuels();
+}
+
+function startBattle(stageNum, enemyIdx) {
+  const stageObj = duelStages.find(s => s.stage === stageNum);
+  const enemy = stageObj.enemies[enemyIdx];
+
+  activeBattle = {
+    stageNum,
+    enemyIdx,
+    enemy,
+    currentHp: enemy.hp,
+    maxHp: enemy.hp,
+    timeLeft: enemy.time
+  };
+
+  GriegAudio.setMode('duel');
+  document.getElementById('duelLobby').style.display = 'none';
+  document.getElementById('duelBattle').style.display = 'block';
+  updateBattleUI();
+
+  if (battleInterval) clearInterval(battleInterval);
+  battleInterval = setInterval(() => {
+    if (!activeBattle) return;
+    activeBattle.timeLeft = Math.max(0, +(activeBattle.timeLeft - 0.1).toFixed(1));
+    document.getElementById('battleTimer').textContent = activeBattle.timeLeft.toFixed(1);
+
+    if (activeBattle.timeLeft <= 0) {
+      finishBattle(false);
+    }
+  }, 100);
+}
+
+function attackBoss(e) {
+  if (!activeBattle) return;
+  const dmg = getTapPower();
+  activeBattle.currentHp = Math.max(0, activeBattle.currentHp - dmg);
+
+  const av = document.getElementById('enemyAvatar');
+  av.classList.add('hit');
+  setTimeout(() => av.classList.remove('hit'), 80);
+
+  spawnFloatingText(e.clientX, e.clientY, '-' + dmg + ' 💥', '#FFD166');
+  updateBattleUI();
+
+  if (activeBattle.currentHp <= 0) {
+    finishBattle(true);
+  }
+}
+
+function updateBattleUI() {
+  if (!activeBattle) return;
+  document.getElementById('battleTimer').textContent = activeBattle.timeLeft.toFixed(1);
+  document.getElementById('battleStageTag').textContent =
+    `Стадия ${activeBattle.stageNum} • Бой ${activeBattle.enemyIdx + 1}/3`;
+  document.getElementById('enemyAvatar').textContent = activeBattle.enemy.avatar;
+  document.getElementById('enemyName').textContent = activeBattle.enemy.name;
+  const pct = (activeBattle.currentHp / activeBattle.maxHp) * 100;
+  document.getElementById('enemyHpFill').style.width = pct + '%';
+  document.getElementById('enemyHpText').textContent =
+    `${activeBattle.currentHp} / ${activeBattle.maxHp} HP`;
+}
+
+function finishBattle(won) {
+  clearInterval(battleInterval);
+  battleInterval = null;
+  const b = activeBattle;
+  activeBattle = null;
+
+  document.getElementById('duelBattle').style.display = 'none';
+  document.getElementById('duelLobby').style.display = 'block';
+
+  if (won) {
+    const key = `${b.stageNum}_${b.enemyIdx}`;
+    state.defeated[key] = true;
+    state.muffins += b.enemy.reward;
+    alert(`🎉 Победа над «${b.enemy.name}»! Награда: +${b.enemy.reward} маффинов!`);
+  } else {
+    alert(`⏳ Время вышло! «${b.enemy.name}» оказался сильнее. Прокачайте лакомства или стадию и попробуйте снова!`);
+  }
+  renderAll();
+  renderDuels();
+}
+
+function exitBattle() {
+  clearInterval(battleInterval);
+  battleInterval = null;
+  activeBattle = null;
+  document.getElementById('duelBattle').style.display = 'none';
+  document.getElementById('duelLobby').style.display = 'block';
+  renderDuels();
+}
+
+function claimStageChest(stageNum) {
+  const stageObj = duelStages.find(s => s.stage === stageNum);
+  if (state.claimedChests[stageNum]) return;
+  state.claimedChests[stageNum] = true;
+  state.muffins += stageObj.chestReward;
+  state.bonusPower += stageObj.chestPower;
+  alert(`🏆 Сундук Стадии ${stageNum} открыт! Получено: +${stageObj.chestReward} маффинов и +${stageObj.chestPower} к базовой силе!`);
+  renderAll();
+  renderDuels();
+}
+
+function renderDuels() {
+  const tabsWrap = document.getElementById('duelStageTabs');
+  tabsWrap.innerHTML = duelStages.map(s => `
+    <button class="stage-pill ${state.selectedDuelStage === s.stage ? 'active' : ''}"
+            onclick="selectDuelStage(${s.stage})">
+      ${s.title} ${s.stage > state.stage ? '🔥' : ''}
+    </button>
+  `).join('');
+
+  const stageObj = duelStages.find(s => s.stage === state.selectedDuelStage);
+  const listWrap = document.getElementById('duelBossList');
+
+  let allDefeated = true;
+  listWrap.innerHTML = stageObj.enemies.map((en, idx) => {
+    const key = `${stageObj.stage}_${idx}`;
+    const isDone = !!state.defeated[key];
+    if (!isDone) allDefeated = false;
+
+    return `
+      <div class="boss-card ${isDone ? 'defeated' : ''} ${en.isBoss ? 'is-boss' : ''}">
+        <div class="boss-meta">
+          <h4>${en.avatar} ${en.name}</h4>
+          <p>HP: ${en.hp} • Таймер: ${en.time}с • Награда: +${en.reward} 🧁</p>
+        </div>
+        <button class="btn-fight ${isDone ? 'done' : ''}" onclick="startBattle(${stageObj.stage}, ${idx})">
+          ${isDone ? 'Пройдено ✓' : 'В бой ⚔️'}
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  const chestWrap = document.getElementById('duelChestArea');
+  if (allDefeated) {
+    const claimed = !!state.claimedChests[stageObj.stage];
+    chestWrap.innerHTML = `
+      <div class="chest-box">
+        <div style="font-weight: 800; font-size: 15px;">🎁 Награда за зачистку Стадии ${stageObj.stage}</div>
+        <div style="font-size: 12px; margin: 4px 0 10px;">+${stageObj.chestReward} маффинов и +${stageObj.chestPower} к базовой силе</div>
+        <button class="btn-primary" onclick="claimStageChest(${stageObj.stage})" ${claimed ? 'disabled' : ''}>
+          ${claimed ? 'Награда получена ✓' : 'Забрать награду'}
+        </button>
+      </div>
+    `;
+  } else {
+    chestWrap.innerHTML = `
+      <div style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:8px;">
+        Победите всех 3 противников стадии, чтобы открыть сундук с наградой!
+      </div>
+    `;
+  }
+}
+
+/* ==========================================================================
+   RENDER & TIMERS
+   ========================================================================== */
+function renderAll() {
+  document.getElementById('muffinsVal').textContent = state.muffins;
+  document.getElementById('powerVal').textContent = getTapPower();
+  document.getElementById('autoVal').textContent = getAutoPerSec();
+
+  const stageNames = ['Новичок', 'Пекарь I', 'Мастер II', 'Гранд-Шеф III', 'Легенда IV'];
+  const sName = stageNames[Math.min(state.stage, stageNames.length - 1)];
+  document.getElementById('stageBadge').textContent = `Стадия ${state.stage} • ${sName}`;
+
+  // Energy
+  document.getElementById('energyText').textContent = `${state.energy} / ${state.maxEnergy}`;
+  document.getElementById('energyFill').style.width = `${(state.energy / state.maxEnergy) * 100}%`;
+
+  // Muffin frosting color changes by stage
+  const frostingColors = ['#FFFDF9', '#FFE5EC', '#E0F4FF', '#FFF3B0', '#E8DFF5'];
+  document.getElementById('frostingPath').setAttribute('fill', frostingColors[state.stage % frostingColors.length]);
+
+  // Rebirth
+  const rCost = getRebirthCost();
+  document.getElementById('rebirthTitle').textContent = `Перерождение → Стадия ${state.stage + 1}`;
+  document.getElementById('rebirthDesc').textContent = state.stage === 0
+    ? `Накопите ${rCost} маффинов, чтобы открыть режим Дуэлей и усилить удары!`
+    : `Увеличивает множитель силы и дохода на новой стадии!`;
+  const rBtn = document.getElementById('rebirthBtn');
+  rBtn.textContent = `Переродиться (${rCost} 🧁)`;
+  rBtn.disabled = state.muffins < rCost;
+
+  // Duels Tab Lock
+  const duelBtn = document.getElementById('tabDuelsBtn');
+  if (state.stage >= 1) {
+    duelBtn.classList.remove('locked');
+    duelBtn.textContent = '⚔️ Дуэли';
+  } else {
+    duelBtn.classList.add('locked');
+    duelBtn.textContent = '⚔️ Дуэли 🔒';
+  }
+
+  // Shop
+  const shopWrap = document.getElementById('shopList');
+  shopWrap.innerHTML = state.upgrades.map((u, idx) => {
+    const cost = Math.floor(u.baseCost * Math.pow(1.45, u.count));
+    return `
+      <div class="shop-item">
+        <div class="shop-info">
+          <h4>${u.name} <span style="color:var(--primary);">(${u.count})</span></h4>
+          <p>${u.desc}</p>
+        </div>
+        <button class="btn-buy" onclick="buyUpgrade(${idx})" ${state.muffins < cost ? 'disabled' : ''}>
+          ${cost} 🧁
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+// Auto-income every 1 second
+setInterval(() => {
+  const auto = getAutoPerSec();
+  if (auto > 0) {
+    state.muffins += auto;
+    renderAll();
+  }
+}, 1000);
+
+// Energy recovery: +1 energy every 10 seconds
+setInterval(() => {
+  if (state.energy < state.maxEnergy) {
+    state.energy++;
+    renderAll();
+  }
+}, 10000);
+
+renderAll();
+</script>
+</body>
+</html>
